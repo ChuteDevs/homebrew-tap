@@ -17,12 +17,25 @@ cask "chute" do
 
   app "ChuteMac.app"
 
-  # Do not add `launchctl:` here. Homebrew runs it before `quit:`, and Chute's
-  # helper is what restores the system proxy and DNS when the app quits. Without
-  # the helper the Mac is left pointing at a proxy that is gone.
+  # Chute's helper restores the system proxy and DNS after the app quits, then
+  # exits. The script waits for that: an upgrade that opens the new version while
+  # the old helper is still running leaves Chute unable to register its helper.
+  # Do not add `launchctl:` here. Homebrew runs it before `quit:`, and without the
+  # helper the Mac is left pointing at a proxy that is gone.
   # The two files exist only on macOS 12; later versions run the helper from
   # inside the app bundle.
   uninstall quit:   "com.R3Studio.Chute-Mac",
+            script: {
+              executable:   "/bin/sh",
+              args:         ["-c", <<~SH],
+                tries=0
+                while /usr/bin/pgrep -qf com.R3Studio.ChuteHelper && [ $tries -lt 15 ]; do
+                  sleep 1
+                  tries=$((tries + 1))
+                done
+              SH
+              must_succeed: false,
+            },
             delete: [
               "/Library/LaunchDaemons/com.R3Studio.ChuteHelper.plist",
               "/Library/PrivilegedHelperTools/com.R3Studio.ChuteHelper",
@@ -33,6 +46,7 @@ cask "chute" do
         "~/Library/Application Scripts/com.R3Studio.Chute-Mac.ContentDecoder",
         "~/Library/Application Support/com.R3Studio.Chute-Mac",
         "~/Library/Application Support/CrashReporter/ChuteMac_*.plist",
+        "~/Library/Caches/com.crashlytics.data/com.R3Studio.Chute-Mac",
         "~/Library/Caches/com.R3Studio.Chute-Mac",
         "~/Library/Containers/com.R3Studio.Chute-Mac.ContentDecoder",
         "~/Library/HTTPStorages/com.R3Studio.Chute-Mac",

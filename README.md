@@ -14,6 +14,8 @@ Requires macOS 12 or later, on Apple silicon or Intel. Homebrew downloads the sa
 brew install --cask --adopt chutedevs/tap/chute
 ```
 
+This keeps the version you have. If it is not the newest, choose **Check for Updates...** in Chute, or replace it with `brew reinstall --cask chute`.
+
 ## Update
 
 Chute updates itself, so `brew upgrade` normally skips it. To update it with Homebrew instead:
@@ -33,7 +35,7 @@ First, in the **Misc** tab of Chute:
 - If you installed the `chute` command, click **Uninstall** under **Command Line Tool**.
 - If you use the PacketTunnel type of Enhanced Mode, turn Enhanced Mode off and click **Reset VPN...** to remove the VPN configuration.
 
-Then:
+Then quit Chute and run:
 
 ```sh
 brew uninstall --cask chute
